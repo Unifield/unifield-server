@@ -501,7 +501,7 @@
     <Cell ss:StyleID="s67"><Data ss:Type="String">${_('Parent Segment Description')|x}</Data></Cell>
     <Cell ss:MergeAcross="1" ss:StyleID="m2348480924308"><Data ss:Type="String">${objects[0].parent_segment_id.description_parent_seg|x}</Data></Cell>
     <Cell ss:Index="13" ss:StyleID="s67"><Data ss:Type="String">${_('Total Value')} ${company.currency_id.name|x}</Data></Cell>
-    <Cell ss:StyleID="s95total" ss:Formula="=SUM(R[4]C[9]:R[${4+len(objects[0].order_calc_line_ids)}]C[9])"><Data ss:Type="Number">${objects[0].total_value or 0}</Data></Cell>
+    <Cell ss:StyleID="s95total" ss:Formula="=SUM(R[4]C[10]:R[${4+len(objects[0].order_calc_line_ids)}]C[10])"><Data ss:Type="Number">${objects[0].total_value or 0}</Data></Cell>
 
    </Row>
    <Row ss:AutoFitHeight="0" ss:Height="9">
@@ -520,9 +520,9 @@
     <Cell ss:StyleID="m2348480924308"><Data ss:Type="DateTime">${time.strftime('%Y-%m-%dT%H:%M:%S.000')}</Data></Cell>
     <Cell ss:Index="17" ss:StyleID="s67"><Data ss:Type="String">${_('Total Value')} ${company.currency_id.name|x}</Data></Cell>
     % if with_state():
-        <Cell ss:StyleID="s95total" ss:Formula="=SUM(R[4]C[10]:R[${4+len(objects[0].order_calc_line_ids)}]C[10])"></Cell>
+        <Cell ss:StyleID="s95total" ss:Formula="=SUM(R[3]C[11]:R[${4+len(objects[0].order_calc_line_ids)}]C[11])"></Cell>
     % else:
-        <Cell ss:StyleID="s95total" ss:Formula="=SUM(R[4]C[9]:R[${4+len(objects[0].order_calc_line_ids)}]C[9])"></Cell>
+        <Cell ss:StyleID="s95total" ss:Formula="=SUM(R[3]C[10]:R[${4+len(objects[0].order_calc_line_ids)}]C[10])"></Cell>
     % endif
    </Row>
 % endif
