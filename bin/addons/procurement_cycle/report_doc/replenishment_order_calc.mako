@@ -628,7 +628,7 @@
     </Cell>
     <Cell ss:StyleID="s97${color}"><Data ss:Type="Number">${prod.reserved_stock_qty}</Data></Cell>
     <Cell ss:StyleID="s97${color}"><Data ss:Type="Number">${prod.projected_stock_qty}</Data></Cell>
-    % if prod.rule == 'cycle':
+    % if prod.rule in ['minmax', 'cycle']:
         <Cell ss:StyleID="s97${color}"><Data ss:Type="Number">${prod.qty_lacking}</Data></Cell>
         <Cell ss:StyleID="s97d${color}">
             % if isDate(prod.qty_lacking_needed_by):
