@@ -29177,6 +29177,9 @@ msgstr "You cannot select this partner because it's not a customer or have a par
 #: field:transport.order,ship_ref:0
 #: field:transport.order.in,ship_ref:0
 #: field:transport.order.out,ship_ref:0
+#: field:transport.order.in.line,ship_ref:0
+#: field:transport.order.line,ship_ref:0
+#: field:transport.order.out.line,ship_ref:0
 msgid "Ship Reference"
 msgstr "Référence Expédition"
 

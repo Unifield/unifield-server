@@ -277,6 +277,7 @@
                                     <field name="amount" />
                                     <field name="currency_id" attrs="{'required': [('amount', '!=', False)]}"/>
                                     <field name="cargo_category" invisible="not context.get('parent_merged', False)"/>
+                                    <field name="ship_ref" invisible="not context.get('parent_merged', False)"/>
                                     <field name="comment" />
                                     <field name="kc" attrs="{'readonly': [('incoming_id', '!=', False)]}" />
                                     <field name="dg" attrs="{'readonly': [('incoming_id', '!=', False)]}" />

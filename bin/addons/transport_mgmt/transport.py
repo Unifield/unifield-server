@@ -1621,6 +1621,7 @@ class transport_order_line(osv.osv):
         'currency_id': fields.many2one('res.currency', 'Currency', domain=[('active', '=', True)]),
         'comment': fields.char('Comment', size=1024),
         'cargo_category': fields.selection([('medical', 'Medical'), ('log', 'Logistic'), ('mixed', 'Mixed')], 'Cargo Type', copy=False, readonly=True),
+        'ship_ref': fields.char('Ship Reference', size=256, copy=False, readonly=True),
         # TODO currency ?
         # TODO state
         'kc': fields.boolean('CC', help='Cold Chain'),
