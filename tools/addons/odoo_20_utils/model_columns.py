@@ -319,7 +319,6 @@ class model_columns(osv.osv_memory):
 
     def get_view(self, cr, uid, view_ref, res, context=None):
         try:
-            view_obj = self.pool.get("ir.ui.view")
             data_obj = self.pool.get("ir.model.data")
             ref = (view_ref or "").strip()
             if not ref:
@@ -327,53 +326,14 @@ class model_columns(osv.osv_memory):
                 return
             if ref.isdigit():
                 view_id = int(ref)
-            elif "." in ref:
-                module, name = ref.split(".", 1)
-                data_ids = data_obj.search(
-                    cr, uid,
-                    [
-                        ("model", "=", "ir.ui.view"),
-                        ("module", "=", module),
-                        ("name", "=", name),
-                    ],
-                    context=context,
-                )
-                if not data_ids:
-                    self.set_view_message(res, f"No view with xml id '{ref}'.")
-                    return
-                data = data_obj.read(cr, uid, data_ids[:1], ["res_id"], context=context)
-                view_id = data[0]["res_id"]
-            else:
-                self.set_view_message(
-                    res, "Give a view id (number) or an xml id (module.name)."
-                )
-                return
-            if not view_obj.search(cr, uid, [("id", "=", view_id)], context=context):
-                self.set_view_message(res, f"View {view_id} not found.")
-                return
+            module, name = ref.split(".", 1)
+            model, view_id = data_obj.get_object_reference(cr, uid, module, name)
 
-            view = view_obj.read(
-                cr, uid, [view_id],
-                ["name", "model", "type", "inherit_id", "arch", "priority"],
-                context=context,
-            )[0]
-            parent = view.get("inherit_id")
-            view["inherit_id"] = (
-                parent[0] if isinstance(parent, (list, tuple)) else parent
-            ) or None
-            wanted = [view_id] + ([view["inherit_id"]] if view["inherit_id"] else [])
-            data_ids = data_obj.search(
-                cr, uid,
-                [("model", "=", "ir.ui.view"), ("res_id", "in", wanted)],
-                context=context,
-            )
-            xml_ids = {}
-            for data in data_obj.read(
-                cr, uid, data_ids, ["module", "name", "res_id"], context=context
-            ):
-                xml_ids.setdefault(data["res_id"], f"{data['module']}.{data['name']}")
+            model = self.pool.get('ir.ui.view').read(cr, uid, view_id, ['model'])['model']
+            view = self.pool.get(model).fields_view_get(cr, uid, view_id, context=context)
+            view['id'] = view_id
             _summary, xml = view_converter.convert_views(
-                view.get("model") or "", [view], xml_ids
+                view.get("model") or "", [view], {}
             )
             res["value"]["views_xml"] = xml
         except Exception:
@@ -385,6 +345,18 @@ class model_columns(osv.osv_memory):
         res = {"value": {}}
         self.get_view(cr, uid, view_ref, res, context=context)
         return res
+
+    @staticmethod
+    def get_sql_constraints(model):
+        if not hasattr(model, '_sql_constraints'):
+            return ""
+        return "\n".join([str(x) for x in model._sql_constraints])
+
+    @staticmethod
+    def get_python_constraints(model):
+        if not hasattr(model, '_constraints'):
+            return ""
+        return "\n".join([str(x) for x in model._constraints])
 
     @staticmethod
     def build_placeholders(methods):
@@ -476,6 +448,8 @@ class model_columns(osv.osv_memory):
             res["value"]["fields"] = "Model not found."
             res["value"]["placeholder_methods"] = "Model not found."
             res["value"]["method_inheritance_chain"] = "Model not found."
+            res["value"]["sql_constraints"] = "Model not found."
+            res["value"]["python_constraints"] = "Model not found."
             return res
 
         # == CRUD METHODS ==
@@ -530,6 +504,9 @@ class model_columns(osv.osv_memory):
         res["value"]["fields"] = "\n".join(lines) + "\n"
         res["value"]["placeholder_methods"] = placeholders
 
+        res["value"]["sql_constraints"] = self.get_sql_constraints(model_obj)
+        res["value"]["python_constraints"] = self.get_python_constraints(model_obj)
+
         # Return results
         return res
 
@@ -562,6 +539,8 @@ class model_columns(osv.osv_memory):
             string="Views (Odoo 20 syntax)",
             readonly=True,
         ),
+        "sql_constraints": fields.text("SQL Constraints", readonly=True),
+        "python_constraints": fields.text("Python Constraints", readonly=True),
     }
 
 
