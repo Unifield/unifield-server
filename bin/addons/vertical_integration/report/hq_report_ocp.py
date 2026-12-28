@@ -1668,8 +1668,7 @@ class waca_export_accounting_lines(osv.osv):
                 where
                     coalesce(st.already_exported, 'f') = 'f' and
                     i.level = 'coordo' and
-                    st.state in ('mission-closed', 'done') and
-                    project.state = 'active'
+                    st.state in ('mission-closed', 'done')
                 group by i.code, p.number, p.date_start
                 having
                     count(project.id) = count(st_project.id)
