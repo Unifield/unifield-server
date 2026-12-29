@@ -2273,7 +2273,7 @@ class product_attributes(osv.osv):
         tender_line_obj = self.pool.get('tender.line')
         fo_line_obj = self.pool.get('sale.order.line')
         move_obj = self.pool.get('stock.move')
-        kit_obj = self.pool.get('composition.item')
+        kit_obj = self.pool.get('composition.kit')
         inv_obj = self.pool.get('stock.inventory.line')
         in_inv_obj = self.pool.get('initial.stock.inventory.line')
         invoice_obj = self.pool.get('account.invoice.line')
@@ -2399,21 +2399,16 @@ class product_attributes(osv.osv):
             # Check if the product is in a real kit composition
             cr.execute('''
                 select
-                    i.id
+                    distinct(k.id)
                 from
-                    composition_item i, composition_kit k
+                    composition_kit k
+                    left join composition_item i on i.item_kit_id = k.id
                 where
-                    i.item_kit_id = k.id and
-                    i.item_product_id = %s and
+                    (k.composition_product_id = %s or i.item_product_id = %s) and
                     k.composition_type = 'real' and
                     k.state = 'completed'
-                ''', (product.id, ))
+                ''', (product.id, product.id))
             has_kit = [x[0] for x in cr.fetchall()]
-
-            has_kit2 = self.pool.get('composition.kit').search(cr, uid, [('composition_product_id', '=', product.id),
-                                                                         ('composition_type', '=', 'real'),
-                                                                         ('state', '=', 'completed')], context=context)
-            has_kit.extend(has_kit2)
 
             # Check if the product is in an invoice
             cr.execute('''
@@ -2529,10 +2524,10 @@ class product_attributes(osv.osv):
                     if kit.id not in kit_ids:
                         kit_ids.append(kit.id)
                         error_line_obj.create(cr, uid, {'error_id': wizard_id,
-                                                        'type': kit.item_kit_id.composition_type == 'real' and 'Kit Composition' or 'Theorical Kit Composition',
+                                                        'type': 'Kit Composition',
                                                         'internal_type': 'composition.kit',
-                                                        'doc_ref': kit.item_kit_id.composition_type == 'real' and kit.item_kit_id.composition_reference or kit.item_kit_id.name,
-                                                        'doc_id': kit.item_kit_id.id}, context=context)
+                                                        'doc_ref': kit.composition_reference or kit.name,
+                                                        'doc_id': kit.id}, context=context)
 
                 # Create lines for error in inventory
                 inv_ids = []
